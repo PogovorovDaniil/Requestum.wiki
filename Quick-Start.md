@@ -365,4 +365,4 @@ A: Use transaction middleware or implement in your handler.
 
 ---
 
-[← Home](Home.md) | [Core Concepts →](Core-Concepts.md)
+[← Home](https://github.com/PogovorovDaniil/Requestum/wiki/Home) | [Core Concepts →](https://github.com/PogovorovDaniil/Requestum/wiki/Core-Concepts)
