@@ -342,11 +342,11 @@ public class CreateUserCommandHandler : IAsyncCommandHandler<CreateUserCommand>
 
 ## 🎓 Next Steps
 
-- [Queries](Queries.md) - Learn about retrieving data
-- [Events](Events.md) - Learn about event-driven architecture
-- [Middleware Pipeline](Middleware-Pipeline.md) - Add cross-cutting concerns
-- [Examples](Examples.md) - Real-world code examples
+- [Queries](https://github.com/PogovorovDaniil/Requestum/wiki/Queries) - Learn about retrieving data
+- [Events](https://github.com/PogovorovDaniil/Requestum/wiki/Events) - Learn about event-driven architecture
+- [Middleware Pipeline](https://github.com/PogovorovDaniil/Requestum/wiki/Middleware-Pipeline) - Add cross-cutting concerns
+- [Examples](https://github.com/PogovorovDaniil/Requestum/wiki/Examples) - Real-world code examples
 
 ---
 
-[← Core Concepts](Core-Concepts.md) | [Home](Home.md) | [Queries →](Queries.md)
+[← Core Concepts](https://github.com/PogovorovDaniil/Requestum/wiki/Core-Concepts) | [Home](https://github.com/PogovorovDaniil/Requestum/wiki/Home) | [Queries →](https://github.com/PogovorovDaniil/Requestum/wiki/Queries)
