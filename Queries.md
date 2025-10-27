@@ -663,7 +663,6 @@ public class SearchUsersQuery : IQuery<List<UserDto>>
 
 - [Events](https://github.com/PogovorovDaniil/Requestum/wiki/Events) - Learn about event-driven architecture
 - [Middleware Pipeline](https://github.com/PogovorovDaniil/Requestum/wiki/Middleware-Pipeline) - Add cross-cutting concerns
-- [Examples](https://github.com/PogovorovDaniil/Requestum/wiki/Examples) - See real-world examples
 
 ---
 
