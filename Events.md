@@ -537,9 +537,9 @@ public record UserCreatedEvent(
 
 ## 🎓 Next Steps
 
-- [Middleware Pipeline](Middleware-Pipeline.md) - Add cross-cutting concerns to events
-- [Examples](Examples.md) - Real-world examples with events
+- [Middleware Pipeline](https://github.com/PogovorovDaniil/Requestum/wiki/Middleware-Pipeline) - Add cross-cutting concerns to events
+- [Examples](https://github.com/PogovorovDaniil/Requestum/wiki/Examples) - Real-world examples with events
 
 ---
 
-[← Queries](Queries.md) | [Home](Home.md) | [Middleware Pipeline →](Middleware-Pipeline.md)
+[← Queries](https://github.com/PogovorovDaniil/Requestum/wiki/Queries) | [Home](https://github.com/PogovorovDaniil/Requestum/wiki/Home) | [Middleware Pipeline →](https://github.com/PogovorovDaniil/Requestum/wiki/Middleware-Pipeline)
