@@ -352,12 +352,12 @@ public class CreateUserCommand : ICommand
 
 Now that you understand the core concepts, explore:
 
-- [Commands](Commands.md) - Detailed guide on working with commands
-- [Queries](Queries.md) - Detailed guide on working with queries
-- [Events](Events.md) - Detailed guide on working with events
-- [Middleware Pipeline](Middleware-Pipeline.md) - Building cross-cutting concerns
-- [Examples](Examples.md) - Real-world code examples
+- [Commands](https://github.com/PogovorovDaniil/Requestum/wiki/Commands) - Detailed guide on working with commands
+- [Queries](https://github.com/PogovorovDaniil/Requestum/wiki/Queries) - Detailed guide on working with queries
+- [Events](https://github.com/PogovorovDaniil/Requestum/wiki/Events) - Detailed guide on working with events
+- [Middleware Pipeline](https://github.com/PogovorovDaniil/Requestum/wiki/Middleware-Pipeline) - Building cross-cutting concerns
+- [Examples](https://github.com/PogovorovDaniil/Requestum/wiki/Examples) - Real-world code examples
 
 ---
 
-[← Back to Home](Home.md) | [Commands →](Commands.md)
+[← Back to Home](https://github.com/PogovorovDaniil/Requestum/wiki/Home) | [Commands →](https://github.com/PogovorovDaniil/Requestum/wiki/Commands)
