@@ -538,7 +538,6 @@ public record UserCreatedEvent(
 ## 🎓 Next Steps
 
 - [Middleware Pipeline](https://github.com/PogovorovDaniil/Requestum/wiki/Middleware-Pipeline) - Add cross-cutting concerns to events
-- [Examples](https://github.com/PogovorovDaniil/Requestum/wiki/Examples) - Real-world examples with events
 
 ---
 
