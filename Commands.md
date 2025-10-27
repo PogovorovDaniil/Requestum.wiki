@@ -345,7 +345,6 @@ public class CreateUserCommandHandler : IAsyncCommandHandler<CreateUserCommand>
 - [Queries](https://github.com/PogovorovDaniil/Requestum/wiki/Queries) - Learn about retrieving data
 - [Events](https://github.com/PogovorovDaniil/Requestum/wiki/Events) - Learn about event-driven architecture
 - [Middleware Pipeline](https://github.com/PogovorovDaniil/Requestum/wiki/Middleware-Pipeline) - Add cross-cutting concerns
-- [Examples](https://github.com/PogovorovDaniil/Requestum/wiki/Examples) - Real-world code examples
 
 ---
 
