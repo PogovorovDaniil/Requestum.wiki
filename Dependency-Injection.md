@@ -377,4 +377,4 @@ builder.Services
 
 ---
 
-[← Middleware Pipeline](Middleware-Pipeline.md) | [Home](Home.md)
+[← Middleware Pipeline](https://github.com/PogovorovDaniil/Requestum/wiki/Middleware-Pipeline) | [Home](https://github.com/PogovorovDaniil/Requestum/wiki/Home)
