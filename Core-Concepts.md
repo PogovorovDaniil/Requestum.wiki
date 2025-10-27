@@ -356,7 +356,6 @@ Now that you understand the core concepts, explore:
 - [Queries](https://github.com/PogovorovDaniil/Requestum/wiki/Queries) - Detailed guide on working with queries
 - [Events](https://github.com/PogovorovDaniil/Requestum/wiki/Events) - Detailed guide on working with events
 - [Middleware Pipeline](https://github.com/PogovorovDaniil/Requestum/wiki/Middleware-Pipeline) - Building cross-cutting concerns
-- [Examples](https://github.com/PogovorovDaniil/Requestum/wiki/Examples) - Real-world code examples
 
 ---
 
