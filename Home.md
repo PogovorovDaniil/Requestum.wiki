@@ -1,1 +1,62 @@
-Welcome to the Requestum wiki!
+﻿# Requestum Wiki
+
+Welcome to the **Requestum** documentation wiki! This comprehensive guide will help you understand and master the Requestum library for building clean, maintainable applications using CQRS and event-driven architecture patterns.
+
+## 📚 Table of Contents
+
+### Getting Started
+- [Quick Start](Quick-Start.md) - Get up and running in 5 minutes
+- [Core Concepts](Core-Concepts.md) - Understanding the fundamentals
+
+### Core Features
+- [Commands](Commands.md) - Executing state-changing operations
+- [Queries](Queries.md) - Retrieving data from your system
+- [Events](Events.md) - Publishing and handling domain events
+- [Middleware Pipeline](Middleware-Pipeline.md) - Understanding the execution flow
+- [Dependency Injection](Dependency-Injection.md) - Service registration patterns
+
+## 🎯 What is Requestum?
+
+Requestum is a lightweight, high-performance CQRS library for .NET that provides:
+
+- **Clear Separation of Concerns** - Distinct interfaces for Commands, Queries, and Events
+- **Type Safety** - Strongly-typed handlers with compile-time safety
+- **Performance** - 20-50% faster than MediatR with lower memory allocation
+- **Flexibility** - True sync and async support, not just async-over-sync
+- **Simplicity** - Minimal dependencies and straightforward API
+
+## 🚀 Quick Example
+
+```csharp
+// Define a command
+public record CreateUserCommand(string Name, string Email) : ICommand;
+
+// Create a handler
+public class CreateUserHandler : IAsyncCommandHandler<CreateUserCommand>
+{
+    private readonly IUserRepository _repository;
+    
+    public CreateUserHandler(IUserRepository repository) => _repository = repository;
+    
+    public async Task ExecuteAsync(CreateUserCommand command, CancellationToken ct = default)
+    {
+        var user = new User(command.Name, command.Email);
+        await _repository.AddAsync(user, ct);
+    }
+}
+
+// Execute the command
+await requestum.ExecuteAsync(new CreateUserCommand("Alice", "alice@example.com"));
+```
+
+## 🤝 Contributing
+
+Found an issue or want to improve the documentation? Contributions are welcome!
+
+- [GitHub Repository](https://github.com/PogovorovDaniil/Requestum)
+- Report issues on the GitHub issue tracker
+- Submit pull requests for improvements
+
+## 📝 License
+
+Requestum is licensed under the MIT License - see the [LICENSE](../LICENSE.txt) file for details.
