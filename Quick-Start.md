@@ -333,13 +333,13 @@ builder.Services.AddRequestum(cfg =>
 
 Now that you have the basics, explore more advanced topics:
 
-- **[Core Concepts](Core-Concepts.md)** - Understand CQRS fundamentals
-- **[Commands](Commands.md)** - Deep dive into commands
-- **[Queries](Queries.md)** - Deep dive into queries
-- **[Events](Events.md)** - Deep dive into events
-- **[Middleware Pipeline](Middleware-Pipeline.md)** - Add cross-cutting concerns
-- **[Dependency Injection](Dependency-Injection.md)** - Advanced DI patterns
-- **[Examples](Examples.md)** - Real-world code examples
+- **[Core Concepts](https://github.com/PogovorovDaniil/Requestum/wiki/Core-Concepts)** - Understand CQRS fundamentals
+- **[Commands](https://github.com/PogovorovDaniil/Requestum/wiki/Commands)** - Deep dive into commands
+- **[Queries](https://github.com/PogovorovDaniil/Requestum/wiki/Queries)** - Deep dive into queries
+- **[Events](https://github.com/PogovorovDaniil/Requestum/wiki/Events)** - Deep dive into events
+- **[Middleware Pipeline](https://github.com/PogovorovDaniil/Requestum/wiki/Middleware-Pipeline)** - Add cross-cutting concerns
+- **[Dependency Injection](https://github.com/PogovorovDaniil/Requestum/wiki/Dependency-Injection)** - Advanced DI patterns
+- **[Examples](https://github.com/PogovorovDaniil/Requestum/wiki/Examples)** - Real-world code examples
 
 ## 💡 Tips
 
