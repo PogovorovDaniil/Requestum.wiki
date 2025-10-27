@@ -5,15 +5,15 @@ Welcome to the **Requestum** documentation wiki! This comprehensive guide will h
 ## 📚 Table of Contents
 
 ### Getting Started
-- [Quick Start](Quick-Start.md) - Get up and running in 5 minutes
-- [Core Concepts](Core-Concepts.md) - Understanding the fundamentals
+- [Quick Start](https://github.com/PogovorovDaniil/Requestum/wiki/Quick-Start) - Get up and running in 5 minutes
+- [Core Concepts](https://github.com/PogovorovDaniil/Requestum/wiki/Core-Concepts) - Understanding the fundamentals
 
 ### Core Features
-- [Commands](Commands.md) - Executing state-changing operations
-- [Queries](Queries.md) - Retrieving data from your system
-- [Events](Events.md) - Publishing and handling domain events
-- [Middleware Pipeline](Middleware-Pipeline.md) - Understanding the execution flow
-- [Dependency Injection](Dependency-Injection.md) - Service registration patterns
+- [Commands](https://github.com/PogovorovDaniil/Requestum/wiki/Commands) - Executing state-changing operations
+- [Queries](https://github.com/PogovorovDaniil/Requestum/wiki/Queries) - Retrieving data from your system
+- [Events](https://github.com/PogovorovDaniil/Requestum/wiki/Events) - Publishing and handling domain events
+- [Middleware Pipeline](https://github.com/PogovorovDaniil/Requestum/wiki/Middleware-Pipeline) - Understanding the execution flow
+- [Dependency Injection](https://github.com/PogovorovDaniil/Requestum/wiki/Dependency-Injection) - Service registration patterns
 
 ## 🎯 What is Requestum?
 
