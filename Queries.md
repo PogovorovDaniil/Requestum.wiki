@@ -661,10 +661,10 @@ public class SearchUsersQuery : IQuery<List<UserDto>>
 
 ## 🎓 Next Steps
 
-- [Events](Events.md) - Learn about event-driven architecture
-- [Middleware Pipeline](Middleware-Pipeline.md) - Add cross-cutting concerns
-- [Examples](Examples.md) - See real-world examples
+- [Events](https://github.com/PogovorovDaniil/Requestum/wiki/Events) - Learn about event-driven architecture
+- [Middleware Pipeline](https://github.com/PogovorovDaniil/Requestum/wiki/Middleware-Pipeline) - Add cross-cutting concerns
+- [Examples](https://github.com/PogovorovDaniil/Requestum/wiki/Examples) - See real-world examples
 
 ---
 
-[← Commands](Commands.md) | [Home](Home.md) | [Events →](Events.md)
+[← Commands](https://github.com/PogovorovDaniil/Requestum/wiki/Commands) | [Home](https://github.com/PogovorovDaniil/Requestum/wiki/Home) | [Events →](https://github.com/PogovorovDaniil/Requestum/wiki/Events)
