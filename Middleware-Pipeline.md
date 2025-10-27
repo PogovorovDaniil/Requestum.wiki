@@ -671,10 +671,8 @@ public async Task<TResponse> InvokeAsync(...)
 
 ## 🎓 Next Steps
 
-- [Events](Events.md) - Learn about events
-- [Dependency Injection](Dependency-Injection.md) - DI with middleware
-- [Examples](Examples.md) - Real-world middleware examples
+- [Dependency Injection](https://github.com/PogovorovDaniil/Requestum/wiki/Dependency-Injection) - DI with middleware
 
 ---
 
-[← Events](Events.md) | [Home](Home.md) | [Dependency Injection →](Dependency-Injection.md)
+[← Events](https://github.com/PogovorovDaniil/Requestum/wiki/Events) | [Home](https://github.com/PogovorovDaniil/Requestum/wiki/Home) | [Dependency Injection →](https://github.com/PogovorovDaniil/Requestum/wiki/Dependency-Injection)
