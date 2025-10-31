@@ -338,8 +338,8 @@ Now that you have the basics, explore more advanced topics:
 - **[Queries](https://github.com/PogovorovDaniil/Requestum/wiki/Queries)** - Deep dive into queries
 - **[Events](https://github.com/PogovorovDaniil/Requestum/wiki/Events)** - Deep dive into events
 - **[Middleware Pipeline](https://github.com/PogovorovDaniil/Requestum/wiki/Middleware-Pipeline)** - Add cross-cutting concerns
+- **[Type-Specific Middleware](https://github.com/PogovorovDaniil/Requestum/wiki/Type-Specific-Middleware)** - Middleware for specific request types
 - **[Dependency Injection](https://github.com/PogovorovDaniil/Requestum/wiki/Dependency-Injection)** - Advanced DI patterns
-- **[Examples](https://github.com/PogovorovDaniil/Requestum/wiki/Examples)** - Real-world code examples
 
 ## 💡 Tips
 

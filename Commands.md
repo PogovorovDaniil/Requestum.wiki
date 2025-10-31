@@ -1,19 +1,40 @@
 ﻿# Commands
 
-Commands are the foundation of state-changing operations in Requestum. This guide covers everything you need to know about working with commands.
+Commands are **write operations** that modify the state of your system. They represent an action or intent to change something. Commands follow the **Command pattern** from CQRS and should not return data (use [Queries](Queries.md) for that) - **with one exception**: commands can return results when needed.
 
-## 📋 What is a Command?
+## 📋 Table of Contents
 
-A **command** is a request that modifies the system state. Commands:
-- Represent **actions** or **intentions**
-- Change system state (write operations)
-- Do not return values
-- Have **exactly one handler**
-- Use imperative naming (verbs)
+- [Basic Concepts](#-basic-concepts)
+- [Commands Without Return Values](#-commands-without-return-values)
+- [Commands With Return Values](#-commands-with-return-values)
+- [Synchronous Commands](#-synchronous-commands)
+- [Asynchronous Commands](#-asynchronous-commands)
+- [Command Examples](#-command-examples)
+- [Error Handling](#-error-handling)
+- [Best Practices](#-best-practices)
 
-## 🎯 Creating Commands
+## 🎯 Basic Concepts
 
-### Basic Command
+### What is a Command?
+
+A command is a request to perform an action that changes the system state. In Requestum, there are two types of commands:
+
+1. **Commands without return values** (`ICommand`) - Traditional commands that only modify state
+2. **Commands with return values** (`ICommand<TResponse>`) - Commands that modify state AND return a result
+
+### When to Use Commands
+
+- ✅ Creating, updating, or deleting entities
+- ✅ Performing business operations that modify state
+- ✅ Triggering workflows or processes
+- ✅ Operations that need to return an ID or status after modification
+- ❌ **NOT** for reading data without modifications (use [Queries](Queries.md) instead)
+
+## 📝 Commands Without Return Values
+
+Traditional commands that only modify state without returning any data.
+
+### Creating a Simple Command
 
 ```csharp
 public record CreateUserCommand : ICommand
@@ -48,6 +69,49 @@ public record CreateOrderCommand : ICommand
 
 public record OrderItemDto(int ProductId, int Quantity, decimal Price);
 public record ShippingAddress(string Street, string City, string ZipCode, string Country);
+```
+
+## 📦 Commands With Return Values
+
+Commands that modify state AND return a result. The result is typically the ID of the created or updated entity, or a status indicating the outcome of the operation.
+
+### Creating a Command with Response
+
+```csharp
+public record CreateUserCommand : ICommand<int>
+{
+    public required string Name { get; init; }
+    public required string Email { get; init; }
+}
+```
+
+### Responding with a Domain Event
+
+```csharp
+public record UserCreatedEvent(int UserId, string Name, string Email) : IEventMessage;
+
+public class CreateUserCommandHandler : IAsyncCommandHandler<CreateUserCommand>
+{
+    private readonly IUserRepository _repository;
+    private readonly IRequestum _requestum;
+    
+    public CreateUserCommandHandler(IUserRepository repository, IRequestum requestum)
+    {
+        _repository = repository;
+        _requestum = requestum;
+    }
+    
+    public async Task ExecuteAsync(CreateUserCommand command, CancellationToken ct = default)
+    {
+        var user = new User(command.Name, command.Email);
+        await _repository.AddAsync(user, ct);
+        
+        // Publish event to notify other parts of the system
+        await _requestum.PublishAsync(
+            new UserCreatedEvent(user.Id, user.Name, user.Email), 
+            ct);
+    }
+}
 ```
 
 ## 🔧 Creating Command Handlers
@@ -166,68 +230,190 @@ public class UsersController : ControllerBase
 }
 ```
 
-### Command with Event Publishing
+## 🔄 Commands With Return Values
+
+Commands can return values when you need to both modify state AND return a result. This is useful for operations like creating entities and returning their IDs, or performing calculations as part of a state change.
+
+### Defining Commands with Results
+
+Use `ICommand<TResponse>` when your command needs to return data:
 
 ```csharp
-public class CreateUserCommandHandler : IAsyncCommandHandler<CreateUserCommand>
+// Command that returns user ID after creation
+public record CreateUserCommand(string Name, string Email) : ICommand<int>;
+```
+Command that returns complex result
+
+```csharp
+public record ProcessOrderCommand(int OrderId, List<int> Items) : ICommand<OrderResult>;
+
+public record OrderResult
+{
+    public int OrderId { get; set; }
+    public decimal TotalAmount { get; set; }
+    public string Status { get; set; } = "";
+}
+```
+
+### Synchronous Command Handler with Result
+
+```csharp
+public class CreateUserHandler : ICommandHandler<CreateUserCommand, int>
 {
     private readonly IUserRepository _repository;
-    private readonly IRequestum _requestum;
-    
-    public CreateUserCommandHandler(IUserRepository repository, IRequestum requestum)
+
+    public CreateUserHandler(IUserRepository repository)
     {
-        _repository = repository;
-        _requestum = requestum;
+  _repository = repository;
     }
-    
-    public async Task ExecuteAsync(CreateUserCommand command, CancellationToken ct = default)
+
+    public int Execute(CreateUserCommand command)
     {
         var user = new User(command.Name, command.Email);
-        await _repository.AddAsync(user, ct);
-        
-        // Publish event to notify other parts of the system
-        await _requestum.PublishAsync(
-            new UserCreatedEvent(user.Id, user.Name, user.Email), 
-            ct);
+        _repository.Create(user);
+   
+        // Return the created user ID
+        return user.Id;
     }
 }
+
+// Execute synchronously and get result
+var userId = requestum.Execute<CreateUserCommand, int>(
+    new CreateUserCommand("Alice", "alice@example.com")
+);
+Console.WriteLine($"Created user with ID: {userId}");
 ```
 
-### Command with Transaction
+### Asynchronous Command Handler with Result
 
 ```csharp
-public class CreateOrderCommandHandler : IAsyncCommandHandler<CreateOrderCommand>
+public class ProcessOrderHandler : IAsyncCommandHandler<ProcessOrderCommand, OrderResult>
 {
-    private readonly IDbContext _dbContext;
-    private readonly IOrderRepository _orderRepository;
-    private readonly IInventoryService _inventoryService;
-    
-    public async Task ExecuteAsync(CreateOrderCommand command, CancellationToken ct = default)
+    private readonly IOrderService _orderService;
+    private readonly IPricingService _pricingService;
+
+    public ProcessOrderHandler(
+        IOrderService orderService,
+    IPricingService pricingService)
     {
-        await using var transaction = await _dbContext.BeginTransactionAsync(ct);
+        _orderService = orderService;
+        _pricingService = pricingService;
+    }
+
+    public async Task<OrderResult> ExecuteAsync(
+ ProcessOrderCommand command, 
+        CancellationToken ct = default)
+    {
+        // Modify state: process the order
+    var order = await _orderService.ProcessAsync(command.OrderId, command.Items, ct);
         
-        try
-        {
-            // Reserve inventory
-            foreach (var item in command.Items)
-            {
-                await _inventoryService.ReserveAsync(item.ProductId, item.Quantity, ct);
-            }
-  
-            // Create order
-            var order = new Order(command.CustomerId, command.Items);
-            await _orderRepository.AddAsync(order, ct);
+  // Calculate pricing
+  var totalAmount = await _pricingService.CalculateTotalAsync(order, ct);
+   
+        // Update order status
+        await _orderService.UpdateStatusAsync(order.Id, "Processed", ct);
       
-            await transaction.CommitAsync(ct);
-        }
-        catch
-        {
-            await transaction.RollbackAsync(ct);
-            throw;
-        }
+        // Return the result
+        return new OrderResult
+   {
+            OrderId = order.Id,
+      TotalAmount = totalAmount,
+          Status = "Processed"
+      };
     }
 }
+
+// Execute asynchronously and get result
+var result = await requestum.ExecuteAsync<ProcessOrderCommand, OrderResult>(
+    new ProcessOrderCommand(123, new List<int> { 1, 2, 3 })
+);
+Console.WriteLine($"Order {result.OrderId} processed: ${result.TotalAmount}");
 ```
+
+### When to Use Commands with Return Values
+
+✅ **Use `ICommand<TResponse>` when:**
+- You need to return an ID after creating an entity
+- You need to return a status or confirmation after modification
+- The returned value is a direct consequence of the command execution
+- You need both state modification AND a calculated result
+
+❌ **Don't use `ICommand<TResponse>` when:**
+- You're just querying data without modifications → Use `IQuery<TResponse>`
+- You need to notify other parts of the system → Use `IEventMessage`
+- The return value is unrelated to the state change
+
+### Example: Create and Return ID
+
+```csharp
+// Command with result
+public record CreateProductCommand : ICommand<Guid>
+{
+    public required string Name { get; init; }
+    public required decimal Price { get; init; }
+    public required string Category { get; init; }
+}
+
+// Handler
+public class CreateProductHandler : IAsyncCommandHandler<CreateProductCommand, Guid>
+{
+    private readonly IProductRepository _repository;
+    private readonly IEventPublisher _eventPublisher;
+
+    public CreateProductHandler(
+        IProductRepository repository,
+      IEventPublisher eventPublisher)
+    {
+        _repository = repository;
+        _eventPublisher = eventPublisher;
+    }
+
+    public async Task<Guid> ExecuteAsync(
+        CreateProductCommand command, 
+   CancellationToken ct = default)
+    {
+        // Create product
+        var product = new Product
+    {
+         Id = Guid.NewGuid(),
+          Name = command.Name,
+            Price = command.Price,
+            Category = command.Category
+        };
+
+        await _repository.AddAsync(product, ct);
+        
+        // Publish event (optional)
+  await _eventPublisher.PublishAsync(
+      new ProductCreatedEvent(product.Id, product.Name), 
+      ct
+    );
+
+  // Return the ID
+        return product.Id;
+    }
+}
+
+// Usage
+var productId = await _requestum.ExecuteAsync<CreateProductCommand, Guid>(
+    new CreateProductCommand 
+    { 
+        Name = "Laptop", 
+        Price = 999.99m, 
+     Category = "Electronics" 
+    }
+);
+```
+
+### Commands with Results vs Queries
+
+| Aspect | `ICommand<TResponse>` | `IQuery<TResponse>` |
+|--------|----------------------|---------------------|
+| **Purpose** | Modify state AND return result | Only read data |
+| **State Change** | Yes | No |
+| **Return Value** | Related to modification | Retrieved data |
+| **Example** | Create user, return ID | Get user by ID |
+| **Handler Method** | `Execute()` / `ExecuteAsync()` | `Handle()` / `HandleAsync()` |
 
 ## 🛡️ Error Handling
 

@@ -15,6 +15,9 @@ Welcome to the **Requestum** documentation wiki! This comprehensive guide will h
 - [Middleware Pipeline](https://github.com/PogovorovDaniil/Requestum/wiki/Middleware-Pipeline) - Understanding the execution flow
 - [Dependency Injection](https://github.com/PogovorovDaniil/Requestum/wiki/Dependency-Injection) - Service registration patterns
 
+### Advanced Topics
+- [Type-Specific Middleware](https://github.com/PogovorovDaniil/Requestum/wiki/Type-Specific-Middleware) - Middleware for commands and queries
+
 ## 🎯 What is Requestum?
 
 Requestum is a lightweight, high-performance CQRS library for .NET that provides:
