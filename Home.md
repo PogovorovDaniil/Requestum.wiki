@@ -17,6 +17,7 @@ Welcome to the **Requestum** documentation wiki! This comprehensive guide will h
 
 ### Advanced Topics
 - [Type-Specific Middleware](https://github.com/PogovorovDaniil/Requestum/wiki/Type-Specific-Middleware) - Middleware for commands and queries
+- [Advanced Features](https://github.com/PogovorovDaniil/Requestum/wiki/Advanced) - Tagged requests, multi-tenancy, and feature toggles
 
 ## 🎯 What is Requestum?
 
