@@ -14,10 +14,10 @@ This section covers request tagging system in Requestum that enables sophisticat
   - [Best Practices](#best-practices)
   - [Common Pitfalls](#common-pitfalls)
 - [Global Tags](#global-tags)
-  - [Overview](#global-tags-overview)
-  - [Configuration](#global-tags-configuration)
+  - [Overview](#overview-1)
+  - [Configuration](#configuration)
   - [How Global Tags Work](#how-global-tags-work)
-  - [Examples](#global-tags-examples)
+  - [Examples](#examples-1)
   - [Global Tags vs Request Tags](#global-tags-vs-request-tags)
 
 ---
@@ -877,7 +877,7 @@ public record MyCommand : ICommand, ITaggedRequest
 
 ## Global Tags
 
-### Overview {#global-tags-overview}
+### Overview
 
 Global Tags provide a powerful way to apply tags to **ALL requests** processed through Requestum without requiring each request to implement `ITaggedRequest`. This feature enables:
 
@@ -887,7 +887,7 @@ Global Tags provide a powerful way to apply tags to **ALL requests** processed t
 - **Regional deployment** strategies
 - **Feature flags** at infrastructure level
 
-### Configuration {#global-tags-configuration}
+### Configuration
 
 Global tags are configured during Requestum service registration:
 
@@ -902,7 +902,7 @@ services.AddRequestum(cfg =>
 });
 ```
 
-### How Global Tags Work {#how-global-tags-work}
+### How Global Tags Work
 
 When `GlobalTags` are configured, Requestum automatically applies these tags to every request as if they implemented `ITaggedRequest`:
 
@@ -912,7 +912,7 @@ When `GlobalTags` are configured, Requestum automatically applies these tags to 
 | **Event Receivers** | ALL receivers with matching global tags will execute |
 | **Middlewares** | ALL middlewares with matching global tags execute (in addition to untagged middlewares) |
 
-### Examples {#global-tags-examples}
+### Examples
 
 #### Example 1: Environment-Specific Handlers
 
@@ -1085,7 +1085,7 @@ services.AddRequestum(cfg =>
 // - [HandlerTag("region-us-east")] or [HandlerTag("region-eu-west")]
 ```
 
-### Global Tags vs Request Tags {#global-tags-vs-request-tags}
+### Global Tags vs Request Tags
 
 #### Global Tags (`cfg.GlobalTags`)
 - ✅ Applied to ALL requests automatically
