@@ -1,6 +1,6 @@
-﻿# Advanced Topics
+﻿# Request Tags and Routing
 
-This section covers advanced features of Requestum that enable sophisticated request routing and processing patterns.
+This section covers request tagging system in Requestum that enables sophisticated request routing and processing patterns.
 
 ## 📋 Table of Contents
 
@@ -13,6 +13,12 @@ This section covers advanced features of Requestum that enable sophisticated req
   - [Examples](#examples)
   - [Best Practices](#best-practices)
   - [Common Pitfalls](#common-pitfalls)
+- [Global Tags](#global-tags)
+  - [Overview](#global-tags-overview)
+  - [Configuration](#global-tags-configuration)
+  - [How Global Tags Work](#how-global-tags-work)
+  - [Examples](#global-tags-examples)
+  - [Global Tags vs Request Tags](#global-tags-vs-request-tags)
 
 ---
 
@@ -869,9 +875,330 @@ public record MyCommand : ICommand, ITaggedRequest
 
 ---
 
+## Global Tags
+
+### Overview {#global-tags-overview}
+
+Global Tags provide a powerful way to apply tags to **ALL requests** processed through Requestum without requiring each request to implement `ITaggedRequest`. This feature enables:
+
+- **Environment-specific routing** (production vs development handlers)
+- **Cross-cutting concerns** (monitoring, logging, auditing)
+- **Multi-tenancy** at the application level
+- **Regional deployment** strategies
+- **Feature flags** at infrastructure level
+
+### Configuration {#global-tags-configuration}
+
+Global tags are configured during Requestum service registration:
+
+```csharp
+services.AddRequestum(cfg =>
+{
+    // Apply global tags to all requests
+    cfg.GlobalTags = ["production", "monitoring"];
+    
+    cfg.RegisterHandlers(typeof(Program).Assembly);
+    cfg.RegisterMiddlewares(typeof(Program).Assembly);
+});
+```
+
+### How Global Tags Work {#how-global-tags-work}
+
+When `GlobalTags` are configured, Requestum automatically applies these tags to every request as if they implemented `ITaggedRequest`:
+
+| Component | Behavior with Global Tags |
+|-----------|---------------------------|
+| **Handlers** (Commands & Queries) | Requestum prefers handlers with matching global tags over untagged handlers |
+| **Event Receivers** | ALL receivers with matching global tags will execute |
+| **Middlewares** | ALL middlewares with matching global tags execute (in addition to untagged middlewares) |
+
+### Examples {#global-tags-examples}
+
+#### Example 1: Environment-Specific Handlers
+
+Different payment processing based on environment:
+
+```csharp
+// Production payment handler - real payment processing
+[HandlerTag("production")]
+public class ProductionPaymentHandler : IAsyncCommandHandler<ProcessPaymentCommand>
+{
+    private readonly IStripeService _stripe;
+
+    public ProductionPaymentHandler(IStripeService stripe)
+    {
+        _stripe = stripe;
+    }
+
+    public async Task ExecuteAsync(ProcessPaymentCommand command, CancellationToken ct = default)
+    {
+        // Real payment processing with Stripe
+        await _stripe.ChargeAsync(command.Amount, command.CardToken, ct);
+    }
+}
+
+// Development mock payment handler
+[HandlerTag("development")]
+public class MockPaymentHandler : IAsyncCommandHandler<ProcessPaymentCommand>
+{
+    private readonly ILogger _logger;
+
+    public MockPaymentHandler(ILogger logger)
+    {
+        _logger = logger;
+    }
+
+    public async Task ExecuteAsync(ProcessPaymentCommand command, CancellationToken ct = default)
+    {
+        // Mock payment processing for development
+        _logger.LogInformation($"Mock payment: ${command.Amount}");
+        await Task.CompletedTask;
+    }
+}
+
+// Configuration based on environment
+var environment = builder.Environment.EnvironmentName.ToLowerInvariant();
+
+services.AddRequestum(cfg =>
+{
+    cfg.GlobalTags = [environment]; // "production" or "development"
+    cfg.RegisterHandlers(typeof(Program).Assembly);
+});
+```
+
+Now all payment commands will automatically use the appropriate handler based on the environment!
+
+#### Example 2: Global Monitoring Middleware
+
+Apply performance monitoring to all requests:
+
+```csharp
+[MiddlewareTag("monitoring")]
+public class PerformanceMonitoringMiddleware<TRequest, TResponse> 
+    : IAsyncRequestMiddleware<TRequest, TResponse>
+{
+    private readonly IMetricsService _metrics;
+
+    public PerformanceMonitoringMiddleware(IMetricsService metrics)
+    {
+        _metrics = metrics;
+    }
+
+    public async Task<TResponse> InvokeAsync(
+        TRequest request, 
+        AsyncRequestNextDelegate<TRequest, TResponse> next, 
+        CancellationToken cancellationToken = default)
+    {
+        var stopwatch = Stopwatch.StartNew();
+        try
+        {
+            var response = await next.InvokeAsync(request);
+            stopwatch.Stop();
+            
+            await _metrics.RecordExecutionTimeAsync(
+                typeof(TRequest).Name, 
+                stopwatch.ElapsedMilliseconds
+            );
+            
+            return response;
+        }
+        catch (Exception ex)
+        {
+            stopwatch.Stop();
+            await _metrics.RecordFailureAsync(typeof(TRequest).Name, ex);
+            throw;
+        }
+    }
+}
+
+// Enable monitoring for all requests
+services.AddRequestum(cfg =>
+{
+    cfg.GlobalTags = ["monitoring"];
+    cfg.RegisterHandlers(typeof(Program).Assembly);
+    cfg.RegisterMiddleware(typeof(PerformanceMonitoringMiddleware<,>));
+});
+```
+
+#### Example 3: Multi-Tenancy with Global Tags
+
+Route all requests to tenant-specific handlers:
+
+```csharp
+// Tenant-specific event receivers
+[HandlerTag("tenant-a")]
+public class TenantANotificationReceiver : IAsyncEventMessageReceiver<OrderCreatedEvent>
+{
+    public async Task ReceiveAsync(OrderCreatedEvent message, CancellationToken ct = default)
+    {
+        // Send notification using Tenant A's configuration
+        await SendToTenantAChannelAsync(message);
+    }
+}
+
+[HandlerTag("tenant-b")]
+public class TenantBNotificationReceiver : IAsyncEventMessageReceiver<OrderCreatedEvent>
+{
+    public async Task ReceiveAsync(OrderCreatedEvent message, CancellationToken ct = default)
+    {
+        // Send notification using Tenant B's configuration
+        await SendToTenantBChannelAsync(message);
+    }
+}
+
+// Configure based on current tenant context
+var tenantId = GetCurrentTenantId(); // From configuration or context
+
+services.AddRequestum(cfg =>
+{
+    cfg.GlobalTags = [$"tenant-{tenantId}"];
+    cfg.RegisterHandlers(typeof(Program).Assembly);
+});
+```
+
+#### Example 4: Multiple Global Tags
+
+Combine multiple global tags for complex scenarios:
+
+```csharp
+var environment = builder.Environment.EnvironmentName.ToLowerInvariant();
+var region = configuration["DeploymentRegion"]; // "us-east", "eu-west", etc.
+
+services.AddRequestum(cfg =>
+{
+    cfg.GlobalTags = 
+    [
+        environment,           // "production" or "development"
+        "monitoring",          // Enable performance tracking
+        "logging",            // Enable detailed logging
+        $"region-{region}"    // "region-us-east", "region-eu-west", etc.
+    ];
+    
+    cfg.RegisterHandlers(typeof(Program).Assembly);
+    cfg.RegisterMiddlewares(typeof(Program).Assembly);
+});
+
+// Now all these tagged handlers/middlewares will be active:
+// - [HandlerTag("production")] or [HandlerTag("development")]
+// - [MiddlewareTag("monitoring")]
+// - [MiddlewareTag("logging")]
+// - [HandlerTag("region-us-east")] or [HandlerTag("region-eu-west")]
+```
+
+### Global Tags vs Request Tags {#global-tags-vs-request-tags}
+
+#### Global Tags (`cfg.GlobalTags`)
+- ✅ Applied to ALL requests automatically
+- ✅ Configured once at application startup
+- ✅ Perfect for environment-wide concerns (environment, region, feature flags)
+- ❌ Cannot be changed per-request
+
+#### Request Tags (`ITaggedRequest.Tags`)
+- ✅ Applied to specific request instances
+- ✅ Can vary per request
+- ✅ Perfect for request-specific routing (user roles, A/B testing, feature variants)
+- ✅ More granular control
+
+#### Combining Both Approaches
+
+You can use both global and request tags together:
+
+```csharp
+// Global tags for environment-wide concerns
+services.AddRequestum(cfg =>
+{
+    cfg.GlobalTags = ["production", "monitoring"];
+    cfg.RegisterHandlers(typeof(Program).Assembly);
+});
+
+// Request-specific tags for per-request routing
+public record ProcessOrderCommand : ICommand, ITaggedRequest
+{
+    public int OrderId { get; set; }
+    
+    // Request-level tags (e.g., for A/B testing)
+    public string[] Tags => ["new-checkout-flow"];
+}
+
+// This handler matches ONLY production environment with new checkout flow
+[HandlerTag("production")]
+[HandlerTag("new-checkout-flow")]
+public class NewProductionCheckoutHandler : ICommandHandler<ProcessOrderCommand>
+{
+    public void Execute(ProcessOrderCommand command)
+    {
+        // New checkout logic for production
+    }
+}
+
+// This handler matches ONLY development with new checkout flow
+[HandlerTag("development")]
+[HandlerTag("new-checkout-flow")]
+public class NewDevelopmentCheckoutHandler : ICommandHandler<ProcessOrderCommand>
+{
+    public void Execute(ProcessOrderCommand command)
+    {
+        // New checkout logic for development (with mocks)
+    }
+}
+```
+
+#### Tag Priority and Selection
+
+When a request has both global tags and request tags:
+
+**For Handlers (Commands/Queries):**
+1. Handlers matching **both** global AND request tags (highest priority)
+2. Handlers matching **only** request tags
+3. Handlers matching **only** global tags
+4. Untagged handlers (fallback)
+
+**For Middlewares:**
+ALL matching middlewares execute:
+- Middlewares matching global tags
+- Middlewares matching request tags
+- All untagged middlewares
+
+**For Event Receivers:**
+ALL matching receivers execute:
+- Receivers matching global tags
+- Receivers matching request tags
+- All untagged receivers
+
+#### Best Practices for Global Tags
+
+✅ **DO:**
+- Use global tags for infrastructure concerns (environment, region)
+- Keep global tag names lowercase and consistent
+- Document global tags in your configuration
+- Use constants for tag names to avoid typos
+
+```csharp
+public static class GlobalTagNames
+{
+    public const string Production = "production";
+    public const string Development = "development";
+    public const string Monitoring = "monitoring";
+    public const string RegionUsEast = "region-us-east";
+}
+
+services.AddRequestum(cfg =>
+{
+    cfg.GlobalTags = [GlobalTagNames.Production, GlobalTagNames.Monitoring];
+    // ...
+});
+```
+
+❌ **DON'T:**
+- Use global tags for request-specific logic (use `ITaggedRequest` instead)
+- Change global tags at runtime (they're set at startup)
+- Mix global and request tag concerns
+
+---
+
 ## 🎯 Summary
 
-Tagged requests provide a powerful mechanism for:
+Tagged requests and Global Tags provide powerful mechanisms for:
 
 - ✅ **Dynamic handler selection** based on runtime context
 - ✅ **Conditional middleware execution** for specific scenarios
@@ -879,6 +1206,8 @@ Tagged requests provide a powerful mechanism for:
 - ✅ **Feature toggles** for gradual rollouts
 - ✅ **Environment-specific behavior** (dev/staging/production)
 - ✅ **Role-based processing** for different user types
+- ✅ **Infrastructure-level routing** with Global Tags
+- ✅ **Cross-cutting concerns** (monitoring, logging, auditing)
 
 **Key Rules to Remember:**
 
@@ -887,6 +1216,20 @@ Tagged requests provide a powerful mechanism for:
 3. **Middlewares**: ALL matching tagged middlewares + ALL untagged middlewares execute
 4. **Tag Matching**: Matches if ANY handler/middleware tag appears in ANY request tag
 5. **Fallback**: Untagged handlers serve as fallbacks for commands/queries
+6. **Global Tags**: Applied to ALL requests automatically at startup
+7. **Request Tags**: Applied per-request for granular control
+8. **Combined Tags**: You can use both global and request tags together
+
+**Quick Decision Guide:**
+
+| Use Case | Solution |
+|----------|----------|
+| Environment-specific handlers | Global Tags |
+| Tenant-specific routing (app-wide) | Global Tags |
+| User role-based handlers | Request Tags (`ITaggedRequest`) |
+| A/B testing variants | Request Tags (`ITaggedRequest`) |
+| Monitoring/logging all requests | Global Tags with tagged middleware |
+| Per-request authorization | Request Tags (`ITaggedRequest`) |
 
 ---
 
