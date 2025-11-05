@@ -105,7 +105,7 @@ public class AdminQueryHandler : IQueryHandler<GetReportQuery, Report>
 
 #### Handler Selection Rules
 
-1. **Tagged Request + Tagged Handler**: Handler executes if ANY handler tag matches ANY request tag
+1. **Tagged Request + Tagged Handler**: Handler executes if ALL handler tag matches ANY request tag
 2. **Tagged Request + No Matching Handler**: Falls back to untagged handler (if exists), otherwise throws `RequestumException`
 3. **Untagged Request**: Only untagged handlers execute
 4. **Multiple Matching Handlers**: Throws `RequestumException` (only for Commands/Queries, not Events)
