@@ -18,6 +18,7 @@ Welcome to the **Requestum** documentation wiki! This comprehensive guide will h
 ### Advanced Topics
 - [Type-Specific Middleware](https://github.com/PogovorovDaniil/Requestum/wiki/Type-Specific-Middleware) - Middleware for commands and queries
 - [Request Tags and Routing](https://github.com/PogovorovDaniil/Requestum/wiki/Request-Tags) - Tagged requests, Global Tags, multi-tenancy, and feature toggles
+- [Resilience Policies](https://github.com/PogovorovDaniil/Requestum/wiki/Resilience-Policies) - Retry and Timeout attributes for robust handlers
 
 ## 🎯 What is Requestum?
 
