@@ -1233,4 +1233,4 @@ Tagged requests and Global Tags provide powerful mechanisms for:
 
 ---
 
-[← Type Specific Middleware](https://github.com/PogovorovDaniil/Requestum/wiki/Type-Specific-Middleware) | [Resilience Policies →](https://github.com/PogovorovDaniil/Requestum/wiki/Resilience-Policies)
+[← Type Specific Middleware](https://github.com/PogovorovDaniil/Requestum/wiki/Type-Specific-Middleware) | [Home](https://github.com/PogovorovDaniil/Requestum/wiki/Home) | [Resilience Policies →](https://github.com/PogovorovDaniil/Requestum/wiki/Resilience-Policies)

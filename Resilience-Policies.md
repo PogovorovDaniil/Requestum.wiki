@@ -488,4 +488,4 @@ public class ProcessLargeFileHandler : IAsyncCommandHandler<ProcessLargeFileComm
 
 ---
 
-[← Request Tags](https://github.com/PogovorovDaniil/Requestum/wiki/Request-Tags) | [Home](https://github.com/PogovorovDaniil/Requestum/wiki/Home)
+[← Request Tags](https://github.com/PogovorovDaniil/Requestum/wiki/Request-Tags) | [Home](https://github.com/PogovorovDaniil/Requestum/wiki/Home) | [Logging →](https://github.com/PogovorovDaniil/Requestum/wiki/Logging)

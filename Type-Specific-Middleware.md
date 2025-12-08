@@ -712,4 +712,4 @@ public class GoodMiddleware<TQuery, TResponse> : IAsyncQueryMiddleware<TQuery, T
 
 ---
 
-[← Back to Home](https://github.com/PogovorovDaniil/Requestum/wiki/Home)
+[Home](https://github.com/PogovorovDaniil/Requestum/wiki/Home) | [Request Tags →](https://github.com/PogovorovDaniil/Requestum/wiki/Request-Tags)
